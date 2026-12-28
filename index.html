@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>موقع العالم الواقعي </title>
+<title>موقع العالم الواقعي</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
 <style>
@@ -26,24 +26,35 @@ body::before{content:"";position:fixed;inset:0;background:linear-gradient(rgba(5
 #chatWin{display:none;position:fixed;bottom:90px;left:16px;width:340px;max-width:92vw;z-index:50}
 .par{transform:translate3d(calc(var(--mx,0)*var(--d,6)*1px),calc(var(--my,0)*var(--d,6)*.6px),0);will-change:transform}
 body::before{transform:translate3d(calc(var(--mx,0)*8px),calc(var(--my,0)*6px),0) scale(1.08)}
+#topBar{position:fixed;top:0;left:0;right:0;z-index:55;background:linear-gradient(110deg,#000,#0b2a6f,#000,#1d4ed8,#000);background-size:300% 100%;animation:bar 14s ease-in-out infinite;border-bottom:2px solid rgba(29,78,216,.35);transition:border-color .5s,box-shadow .5s}
+#topBar:hover{border-color:#3b82f6;box-shadow:0 0 24px rgba(59,130,246,.75)}
+@keyframes bar{50%{background-position:100% 0}}
+@media(prefers-reduced-motion:reduce){#topBar{animation:none}}
+#topBar .inp{border-radius:999px;padding:.55rem 1rem;transition:.35s}
+#topBar .inp:focus{box-shadow:0 0 14px rgba(59,130,246,.8)}
+#topBar button{border-radius:999px;transition:.35s}
+#langBtn{width:2.6rem;height:2.6rem;flex:none;border:1px solid rgba(96,165,250,.5);background:#0b1638}
+#langBtn:hover,#topBar .drop button:hover{border-color:#3b82f6;box-shadow:0 0 14px rgba(59,130,246,.8)}
+.drop{position:absolute;top:3.6rem;left:.75rem;right:.75rem;z-index:5;margin:0!important;max-height:55vh;overflow-y:auto;background:rgba(3,8,30,.97);border:1px solid #1d4ed8;border-radius:1.5rem;padding:.6rem;opacity:0;visibility:hidden;transform:translateY(-8px);transition:.3s}
+.drop.open{opacity:1;visibility:visible;transform:none}
+.drop button{display:flex;align-items:center;gap:.6rem;width:100%;padding:.4rem .6rem;border:1px solid transparent;font-size:.8rem;text-align:start}
+#langP{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:.3rem}
+#langP i{width:2rem;height:2rem;border-radius:50%;flex:none;display:grid;place-items:center;font:700 .65rem sans-serif;background:linear-gradient(135deg,#000,#1d4ed8)}
+#langP .on{background:#12286b;border-color:#3b82f6}
+.hit{outline:2px solid #60a5fa;outline-offset:4px;border-radius:6px}
 </style>
-<link rel="apple-touch-icon" sizes="180x180" href="https://files.catbox.moe/tf2i11.png">
-<link rel="icon" type="image/png" sizes="32x32" href="https://files.catbox.moe/5e7c12.png">
-<link rel="icon" type="image/png" sizes="16x16" href="https://files.catbox.moe/cojx6a.png">
-<link rel="manifest" href="/site.webmanifest">
 </head>
 <body>
 <canvas id="stars"></canvas>
-<div class="fixed top-3 left-3 z-[70] flex gap-2"><button id="mMus" data-s="none" onclick="togMus()" class="card w-10 h-10 rounded-full text-lg" title="كتم الموسيقى">🎵</button><button id="mAll" data-s="none" onclick="togAll()" class="card w-10 h-10 rounded-full text-lg" title="كتم الموقع كاملاً">🔊</button><button id="mVol" data-s="none" onclick="togVol()" class="card w-10 h-10 rounded-full text-lg" title="التحكم بالأصوات">🎚️</button></div>
-<div id="volP" class="hidden fixed top-16 left-3 z-[70] card rounded-2xl p-4 w-64 space-y-3 text-xs"></div>
+<div id="topBar"><div class="max-w-4xl mx-auto px-3 py-2 space-y-2 relative">
+ <div id="res" class="drop"></div><div id="langP" class="drop notranslate"><button type="button" data-l="ar" onclick="setLang('ar')"><i>AR</i>العربية</button><button type="button" data-l="en" onclick="setLang('en')"><i>EN</i>English</button><button type="button" data-l="fr" onclick="setLang('fr')"><i>FR</i>Français</button><button type="button" data-l="es" onclick="setLang('es')"><i>ES</i>Español</button><button type="button" data-l="de" onclick="setLang('de')"><i>DE</i>Deutsch</button><button type="button" data-l="tr" onclick="setLang('tr')"><i>TR</i>Türkçe</button><button type="button" data-l="ur" onclick="setLang('ur')"><i>UR</i>اردو</button><button type="button" data-l="hi" onclick="setLang('hi')"><i>HI</i>हिन्दी</button><button type="button" data-l="id" onclick="setLang('id')"><i>ID</i>Indonesia</button><button type="button" data-l="tl" onclick="setLang('tl')"><i>TL</i>Filipino</button><button type="button" data-l="ru" onclick="setLang('ru')"><i>RU</i>Русский</button><button type="button" data-l="zh-CN" onclick="setLang('zh-CN')"><i>ZH</i>中文</button><button type="button" data-l="ja" onclick="setLang('ja')"><i>JA</i>日本語</button><button type="button" data-l="ko" onclick="setLang('ko')"><i>KO</i>한국어</button><button type="button" data-l="pt" onclick="setLang('pt')"><i>PT</i>Português</button><button type="button" data-l="it" onclick="setLang('it')"><i>IT</i>Italiano</button><button type="button" data-l="fa" onclick="setLang('fa')"><i>FA</i>فارسی</button><button type="button" data-l="bn" onclick="setLang('bn')"><i>BN</i>বাংলা</button></div>
+ <div class="flex gap-2"><input id="q" type="search" class="inp flex-1" placeholder="🔍 ابحث في الموقع..." autocomplete="off" oninput="find()" onkeydown="if(event.key==='Enter')go(0)"><button id="langBtn" type="button" class="notranslate" onclick="$('langP').classList.toggle('open')" aria-label="Language">🌐</button></div>
+ <div class="flex flex-wrap justify-between items-center gap-2"><div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-green-400 animate-ping"></span><span id="status" class="text-xs font-bold text-blue-200">أهلاً بك! سجّل دخولك لحفظ حسابك</span></div>
+ <div class="flex flex-wrap items-center gap-2"><div class="flex gap-2"><button id="mMus" data-s="none" onclick="togMus()" class="card w-10 h-10 rounded-full text-lg" title="كتم الموسيقى">🎵</button><button id="mAll" data-s="none" onclick="togAll()" class="card w-10 h-10 rounded-full text-lg" title="كتم الموقع كاملاً">🔊</button><button id="mVol" data-s="none" onclick="togVol()" class="card w-10 h-10 rounded-full text-lg" title="التحكم بالأصوات">🎚️</button></div><div id="auth" class="flex gap-2"></div></div></div>
+</div></div>
+<div id="volP" class="hidden fixed top-28 left-3 z-[70] card rounded-2xl p-4 w-64 space-y-3 text-xs"></div>
 <div id="sndHint" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] card rounded-full px-4 py-2 text-xs font-bold text-yellow-200">🔊 المس الشاشة لتفعيل الصوت</div>
 <div class="layer max-w-4xl mx-auto px-4 py-6">
-
-<!-- Top bar -->
-<div class="card rounded-2xl pr-4 pl-36 md:pl-4 py-2.5 mb-6 flex flex-wrap justify-between items-center gap-2">
- <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-green-400 animate-ping"></span><span id="status" class="text-xs font-bold text-blue-200">أهلاً بك! سجّل دخولك لحفظ حسابك</span></div>
- <div id="auth" class="flex gap-2"></div>
-</div>
 
 <!-- Hero -->
 <header class="text-center par" style="--d:10">
@@ -74,6 +85,79 @@ body::before{transform:translate3d(calc(var(--mx,0)*8px),calc(var(--my,0)*6px),0
 
 <!-- Social -->
 <section class="par grid grid-cols-1 md:grid-cols-2 gap-5 my-8" id="links"></section>
+
+<section id="guide" class="card rounded-2xl p-6 my-8 text-sm leading-7">
+ <h2 class="text-2xl font-bold mb-3 text-blue-300">⛏️ طريقة إضافة السيرفر</h2>
+ <button onclick="navigator.clipboard.writeText('Real-life-server.aternos.me').then(()=>this.textContent='تم النسخ ✅')" class="btn px-4 py-1.5 rounded-xl text-xs font-bold mb-3">📋 انسخ العنوان</button>
+ <div id="gAr" class="whitespace-pre-line">🔥 تحديث العالم الواقعي وصل وبقوة! 🌍✨
+
+🎮 وش الجديد في التحديث؟
+• 🧩 مودات جديدة تضيف متعة وتجربة غير!
+• ✋ إمكانية حمل العناصر في أي يد تبيها!
+• 🎉 تجهيز أول حدث أسطوري قريبًا!
+• ⏰ وقت اللعبة صار يمشي مع وقت الواقع!
+
+⏰ ملاحظة مهمة: مواعيد فتح البوابة يوميًا الساعة 6:30 مساءً!
+
+🛠️ طريقة إضافة السيرفر في Minecraft Bedrock:
+1️⃣ افتح لعبة Minecraft
+2️⃣ اضغط Play
+3️⃣ اختر Servers
+4️⃣ اضغط Add Server
+5️⃣ أدخل البيانات التالية بدقة:
+• اسم السيرفر: سيرفر العالم الواقعي العالم الرئيسي
+• Server Address: Real-life-server.aternos.me
+• Port: 19132
+6️⃣ اضغط Add أو Add and Play 🚀
+(ملاحظة: تقدر تنسخ العنوان مباشرة من موقعنا الرسمي أو تدخل عبر: add.aternos.org/Real-life-server)
+
+⚠️ قوانين السيرفر (تذكر دائمًا):
+🚫 ممنوع التهكير أو إدخال البوتات.
+🚫 ممنوع السب، الشتم، أو نشر أي محتوى غير لائق.
+🤝 احترم القواعد والنظام عشان نستمتع جميعًا!
+
+💖 ادعمونا وتابعونا لكل جديد أو للدعم والإرشاد:
+🌐 موقعنا الرسمي: <a class="text-blue-300 underline break-all notranslate" dir="ltr" target="_blank" rel="noopener" href="https://real-world-1ja.pages.dev">https://real-world-1ja.pages.dev</a>
+💬 قروب الواتساب: <a class="text-blue-300 underline break-all notranslate" dir="ltr" target="_blank" rel="noopener" href="https://chat.whatsapp.com/J9DAT2sQHqdIlbTcuey0fO">https://chat.whatsapp.com/J9DAT2sQHqdIlbTcuey0fO</a>
+📢 قناة الواتساب: <a class="text-blue-300 underline break-all notranslate" dir="ltr" target="_blank" rel="noopener" href="https://whatsapp.com/channel/0029VbCUTrxKAwEfTPvxr402">https://whatsapp.com/channel/0029VbCUTrxKAwEfTPvxr402</a>
+👾 سيرفر الديسكورد: <a class="text-blue-300 underline break-all notranslate" dir="ltr" target="_blank" rel="noopener" href="https://discord.gg/y4hpqj34R">https://discord.gg/y4hpqj34R</a>
+🎵 تيك توك: <a class="text-blue-300 underline break-all notranslate" dir="ltr" target="_blank" rel="noopener" href="https://www.tiktok.com/@the_real_world_channel?_r=1&_t=ZS-9CHdoUFWcDP">https://www.tiktok.com/@the_real_world_channel?_r=1&_t=ZS-9CHdoUFWcDP</a>
+📸 إنستقرام: <a class="text-blue-300 underline break-all notranslate" dir="ltr" target="_blank" rel="noopener" href="https://www.instagram.com/real_world_channel?bqrl=bGw5dDVjeHN0ZHlx&utm_source=qr">https://www.instagram.com/real_world_channel?bqrl=bGw5dDVjeHN0ZHlx&utm_source=qr</a></div>
+ <div id="gEn" class="hidden whitespace-pre-line notranslate" dir="ltr">🔥 The Real-Life World Update is Here! 🌍✨
+
+🎮 What’s New in the Update?
+• 🧩 Brand-new mods for an epic experience!
+• ✋ Hold items in any hand you want!
+• 🎉 Preparing for our very first special event!
+• ⏰ In-game time synced with real-world time!
+
+⏰ Important Note: The portal opens at 6:30 PM!
+
+🛠️ How to Add the Server in Minecraft Bedrock:
+1️⃣ Open Minecraft
+2️⃣ Tap Play
+3️⃣ Tap Servers
+4️⃣ Tap Add Server
+5️⃣ Enter the details carefully:
+• Server Name: Real-Life Server - Main World
+• Server Address: Real-life-server.aternos.me
+• Port: 19132
+6️⃣ Tap Add or Add and Play 🚀
+(Note: You can copy the address directly from our website or join via: add.aternos.org/Real-life-server)
+
+⚠️ Server Rules (Please Remember):
+🚫 No hacking or adding bots.
+🚫 No swearing, insults, or inappropriate content.
+🤝 Respect the rules and keep the community fun for everyone!
+
+💖 Support & Follow Us for Updates and Help:
+🌐 Website: <a class="text-blue-300 underline break-all notranslate" dir="ltr" target="_blank" rel="noopener" href="https://real-world-1ja.pages.dev">https://real-world-1ja.pages.dev</a>
+💬 WhatsApp Group: <a class="text-blue-300 underline break-all notranslate" dir="ltr" target="_blank" rel="noopener" href="https://chat.whatsapp.com/J9DAT2sQHqdIlbTcuey0fO">https://chat.whatsapp.com/J9DAT2sQHqdIlbTcuey0fO</a>
+📢 WhatsApp Channel: <a class="text-blue-300 underline break-all notranslate" dir="ltr" target="_blank" rel="noopener" href="https://whatsapp.com/channel/0029VbCUTrxKAwEfTPvxr402">https://whatsapp.com/channel/0029VbCUTrxKAwEfTPvxr402</a>
+👾 Discord: <a class="text-blue-300 underline break-all notranslate" dir="ltr" target="_blank" rel="noopener" href="https://discord.gg/y4hpqj34R">https://discord.gg/y4hpqj34R</a>
+🎵 TikTok: <a class="text-blue-300 underline break-all notranslate" dir="ltr" target="_blank" rel="noopener" href="https://www.tiktok.com/@the_real_world_channel?_r=1&_t=ZS-9CHdoUFWcDP">https://www.tiktok.com/@the_real_world_channel?_r=1&_t=ZS-9CHdoUFWcDP</a>
+📸 Instagram: <a class="text-blue-300 underline break-all notranslate" dir="ltr" target="_blank" rel="noopener" href="https://www.instagram.com/real_world_channel?bqrl=bGw5dDVjeHN0ZHlx&utm_source=qr">https://www.instagram.com/real_world_channel?bqrl=bGw5dDVjeHN0ZHlx&utm_source=qr</a></div>
+</section>
 
 <!-- Games -->
 <section id="gamesSec" class="par card rounded-2xl p-5 my-8 border-2 border-indigo-400/30">
@@ -129,7 +213,7 @@ body::before{transform:translate3d(calc(var(--mx,0)*8px),calc(var(--my,0)*6px),0
   <span class="font-bold text-sm text-blue-200"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM2MGE1ZmEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3YzNhZWQiLz48L2xpbmVhckdyYWRpZW50PjxyYWRpYWxHcmFkaWVudCBpZD0iZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWNmZWZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjJkM2VlIi8+PC9yYWRpYWxHcmFkaWVudD48ZmlsdGVyIGlkPSJmIiB4PSItNDAlIiB5PSItNDAlIiB3aWR0aD0iMTgwJSIgaGVpZ2h0PSIxODAlIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIzIi8+PC9maWx0ZXI+PC9kZWZzPjxlbGxpcHNlIGN4PSI1MCIgY3k9Ijk0IiByeD0iMjYiIHJ5PSI0IiBmaWxsPSIjN2MzYWVkIiBvcGFjaXR5PSIuNCIgZmlsdGVyPSJ1cmwoI2YpIi8+PGxpbmUgeDE9IjUwIiB5MT0iMTQiIHgyPSI1MCIgeTI9IjI1IiBzdHJva2U9IiNhNWI0ZmMiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSIxMSIgcj0iOSIgZmlsbD0iIzIyZDNlZSIgb3BhY2l0eT0iLjM1IiBmaWx0ZXI9InVybCgjZikiLz48Y2lyY2xlIGN4PSI1MCIgY3k9IjExIiByPSI1IiBmaWxsPSIjNjdlOGY5Ii8+PHJlY3QgeD0iNyIgeT0iNDYiIHdpZHRoPSIxMCIgaGVpZ2h0PSIyMiIgcng9IjUiIGZpbGw9IiM0ZjQ2ZTUiLz48cmVjdCB4PSI4MyIgeT0iNDYiIHdpZHRoPSIxMCIgaGVpZ2h0PSIyMiIgcng9IjUiIGZpbGw9IiM0ZjQ2ZTUiLz48cmVjdCB4PSIxNSIgeT0iMjQiIHdpZHRoPSI3MCIgaGVpZ2h0PSI2MiIgcng9IjIzIiBmaWxsPSJ1cmwoI2cpIiBzdHJva2U9IiNjNGI1ZmQiIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjI0IiB5PSIzNiIgd2lkdGg9IjUyIiBoZWlnaHQ9IjM1IiByeD0iMTUiIGZpbGw9IiMwYjEwMzAiIG9wYWNpdHk9Ii45MyIvPjxjaXJjbGUgY3g9IjM5IiBjeT0iNTMiIHI9IjcuNSIgZmlsbD0idXJsKCNlKSIvPjxjaXJjbGUgY3g9IjYxIiBjeT0iNTMiIHI9IjcuNSIgZmlsbD0idXJsKCNlKSIvPjxjaXJjbGUgY3g9IjQxLjUiIGN5PSI1MC41IiByPSIyLjIiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSI2My41IiBjeT0iNTAuNSIgcj0iMi4yIiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTQyIDYzLjUgUTUwIDY5LjUgNTggNjMuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMjJkM2VlIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTI1IDMzIFE0MCAyNyA1NSAyOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjU1IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==" alt="" class="inline w-7 h-7 -mt-1"> المساعد الذكي</span>
   <span><button onclick="clearChat()" class="text-gray-400 hover:text-white text-[10px] ml-2">🗑 مسح</button><button onclick="toggleChat()" class="text-gray-400 hover:text-white text-xs">✕</button></span>
  </div>
- <div id="chatBody" class="h-56 overflow-y-auto text-xs space-y-2 mb-2"></div>
+ <div id="chatBody" class="notranslate h-56 overflow-y-auto text-xs space-y-2 mb-2"></div>
  <div class="flex gap-2"><input id="cIn" class="inp" placeholder="اسأل أي شي: رياضيات، ألعاب، معلومات..." onkeydown="if(event.key==='Enter')send()"><button onclick="send()" data-s="none" class="btn px-3 rounded-lg text-xs font-bold">إرسال</button></div>
 </div>
 
@@ -140,19 +224,41 @@ body::before{transform:translate3d(calc(var(--mx,0)*8px),calc(var(--my,0)*6px),0
   <div id="aMsg" class="hidden p-2 rounded-lg text-[11px] font-bold text-center bg-red-900/60 text-red-200"></div>
   <input id="aU" class="inp" placeholder="اسم المستخدم">
   <input id="aP" type="password" class="inp" placeholder="كلمة المرور (6 أحرف+)" onkeydown="if(event.key==='Enter')submitAuth()">
+  <input id="aE" type="email" dir="ltr" class="inp hidden" placeholder="الإيميل (اختياري) للتحقق بخطوتين">
   <button onclick="submitAuth()" data-s="none" class="btn w-full py-2 rounded-xl text-xs font-bold" id="aBtn"></button>
   <button onclick="setMode(mode==='login'?'register':'login')" class="text-[11px] text-blue-300 font-bold block mx-auto hover:underline" id="aSw"></button>
  </div>
 </div>
 
+<div id="codeM" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-[70] flex items-center justify-center p-4">
+ <div class="card w-full max-w-xs rounded-2xl p-5 space-y-3">
+  <div class="flex justify-between"><h3 class="font-bold text-sm text-blue-200">📧 رمز التحقق</h3><button onclick="closeCode()" class="text-gray-400 text-xs">✕</button></div>
+  <p class="text-[11px] text-gray-300">أرسلنا لإيميلك رمز من 10 خانات (شيّك على البريد غير المرغوب). الحروف الكبيرة والصغيرة تفرق.</p>
+  <div id="cMsg" class="hidden p-2 rounded-lg text-[11px] font-bold text-center"></div>
+  <input id="cI" class="inp text-center" dir="ltr" maxlength="10" autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter')verifyCode()">
+  <button onclick="verifyCode()" data-s="none" class="btn w-full py-2 rounded-xl text-xs font-bold">تأكيد</button>
+ </div>
+</div>
+
 <!-- Settings modal -->
 <div id="setM" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
- <div class="card w-full max-w-xs rounded-2xl p-5 space-y-3">
+ <div class="card w-full max-w-xs rounded-2xl p-5 space-y-3 max-h-full overflow-y-auto">
   <div class="flex justify-between"><h3 class="font-bold text-sm text-purple-200">⚙️ إعدادات الحساب</h3><button onclick="$('setM').classList.add('hidden')" class="text-gray-400 text-xs">✕</button></div>
   <div id="sMsg" class="hidden p-2 rounded-lg text-[11px] font-bold text-center"></div>
   <input id="oP" type="password" class="inp" placeholder="كلمة المرور الحالية">
   <input id="nP" type="password" class="inp" placeholder="كلمة المرور الجديدة">
   <button onclick="chPass()" data-s="none" class="btn w-full py-2 rounded-xl text-xs font-bold">تغيير كلمة المرور</button>
+  <div class="border-t border-white/10 pt-3 space-y-2">
+   <h4 class="font-bold text-xs text-purple-200">🔐 التحقق بخطوتين</h4>
+   <p id="mState" class="text-[11px] text-gray-300"></p>
+   <input id="mE" type="email" dir="ltr" class="inp" placeholder="example@gmail.com">
+   <input id="mP" type="password" class="inp" placeholder="كلمة المرور الحالية للتأكيد">
+   <button onclick="mailSet()" data-s="none" class="btn w-full py-2 rounded-xl text-xs font-bold">إرسال رمز (تفعيل / تغيير الإيميل)</button>
+   <div id="mBtns" class="hidden flex gap-2">
+    <button id="mOff" onclick="mailAct('off')" data-s="none" class="flex-1 py-2 rounded-xl text-xs font-bold bg-gray-600">إيقاف التحقق</button>
+    <button onclick="mailAct('remove')" data-s="none" class="flex-1 py-2 rounded-xl text-xs font-bold bg-gray-600">حذف الإيميل</button>
+   </div>
+  </div>
   <button onclick="delAcc()" class="w-full py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700">حذف الحساب نهائياً ⚠️</button>
  </div>
 </div>
@@ -238,11 +344,16 @@ setInterval(()=>{vol();const b=$('pPause');if(b){b.textContent=P.on&&PZ?'▶️ 
 let T=localStorage.getItem('rw_token')||'',U=null,mode='login';
 const LINKS=[
  ['fab fa-youtube','red','قناة اليوتيوب الرسمية','تابع الفيديوهات والكواليس والمغامرات أولاً بأول.','https://www.youtube.com/channel/UCBh91dv6cSQiQCtxUPnBtNw','زيارة القناة'],
- ['fab fa-tiktok','cyan','حساب التيك توك','أفضل المقاطع القصيرة واللقطات المضحكة يومياً.','https://www.tiktok.com/@the_real_world_channel?_r=1&_t=ZS-9BBTsPHfmEx','متابعة الحساب'],
+ ['fab fa-tiktok','cyan','حساب التيك توك','أفضل المقاطع القصيرة واللقطات المضحكة يومياً.','https://www.tiktok.com/@the_real_world_channel?_r=1&_t=ZS-9CHdoUFWcDP','متابعة الحساب'],
  ['fab fa-whatsapp','green','قناة الواتساب الرسمية','ابقَ على اطلاع بأحدث الأخبار والإعلانات.','https://whatsapp.com/channel/0029VbCUTrxKAwEfTPvxr402','الانضمام للقناة'],
- ['fas fa-users','blue','مجتمع الواتساب','تواصل مباشر مع اللاعبين لتنظيم المجموعات وتسهيل اللعب.','https://chat.whatsapp.com/J9DAT2sQHqdIlbTcuey0fO','انضم للمجتمع']];
+ ['fas fa-users','blue','مجتمع الواتساب','تواصل مباشر مع اللاعبين لتنظيم المجموعات وتسهيل اللعب.','https://chat.whatsapp.com/J9DAT2sQHqdIlbTcuey0fO','انضم للمجتمع'],
+ ['','indigo','سيرفر الديسكورد','سوالف وصوت ودعم مع مجتمع العالم الواقعي.','https://discord.gg/y4hpqj34R','دخول الديسكورد'],
+ ['','pink','حساب الإنستقرام','صور ولحظات من العالم الواقعي.','https://www.instagram.com/real_world_channel?bqrl=bGw5dDVjeHN0ZHlx&utm_source=qr','متابعة الحساب'],
+ ['','amber','إضافة السيرفر (بدروك)','أضف سيرفر العالم الواقعي إلى ماينكرافت بضغطة.','http://add.aternos.org/Real-life-server','أضف السيرفر'],
+ ['','teal','حالة السيرفر وعنوانه','اعرف إذا السيرفر شغال الحين أو لا.','https://real-life-server.aternos.me/','شيّك على السيرفر']];
 const ICO=["<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" class=\"w-full h-full\"><path d=\"M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z\"/></svg>", "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" class=\"w-full h-full\"><path d=\"M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z\"/></svg>", "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" class=\"w-full h-full\"><path d=\"M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z\"/></svg>", "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" class=\"w-full h-full\"><circle cx=\"9\" cy=\"8\" r=\"3.6\"/><circle cx=\"17.2\" cy=\"9\" r=\"2.9\"/><path d=\"M2 20.5c0-4.2 3-6.8 7-6.8s7 2.6 7 6.8z\"/><path d=\"M16.4 14c3.6 0 5.6 2 5.6 5.5h-4.4c0-2-.6-3.8-1.2-5.5z\"/></svg>"];
-const BG=['from-red-600 to-rose-900','from-cyan-400 to-fuchsia-700','from-green-500 to-emerald-900','from-blue-500 to-indigo-900'],EM=['▶️ 🎬 ✨ 🎥 ','🎵 💃 🎶 ✨ ','📢 💬 🔔 ✅ ','👥 🎮 🤝 💙 '];
+const BG=['from-red-600 to-rose-900','from-cyan-400 to-fuchsia-700','from-green-500 to-emerald-900','from-blue-500 to-indigo-900','from-indigo-500 to-violet-900','from-pink-500 to-orange-600','from-amber-600 to-emerald-900','from-teal-500 to-slate-900'],EM=['▶️ 🎬 ✨ 🎥 ','🎵 💃 🎶 ✨ ','📢 💬 🔔 ✅ ','👥 🎮 🤝 💙 ','🎧 💬 🎮 🎙️ ','📸 ✨ 🖼️ 💖 ','⛏️ 🧱 🌍 🚀 ','🟢 📡 ⏰ 🖥️ '];
+['🎧','📸','⛏️','📡'].forEach(e=>ICO.push('<span style="font-size:58px;line-height:80px">'+e+'</span>'));
 $('links').innerHTML=LINKS.map((l,i)=>`<div class="card rounded-2xl overflow-hidden text-center flex flex-col"><div class="relative h-32 bg-gradient-to-br ${BG[i]} flex items-center justify-center overflow-hidden"><div class="absolute inset-0 opacity-25 text-2xl leading-[2.6rem] break-all select-none">${EM[i].repeat(12)}</div><span class="relative float inline-block w-20 h-20 text-white drop-shadow-lg" style="display:inline-block;width:80px;height:80px">${ICO[i]}</span></div><div class="p-5 flex flex-col justify-between flex-1"><div><h3 class="text-lg font-bold mb-1">${l[2]}</h3><p class="text-gray-300 text-sm mb-4">${l[3]}</p></div><a href="${l[4]}" target="_blank" rel="noopener" class="btn py-2.5 px-6 rounded-xl font-bold text-sm">${l[5]} ↗</a></div></div>`).join('');
 
 async function api(p,b){try{const r=await fetch('/api/'+p,{method:b?'POST':'GET',headers:{'content-type':'application/json',authorization:'Bearer '+T},body:b?JSON.stringify(b):undefined});return await r.json()}catch(e){return{error:'تعذر الاتصال بالسيرفر'}}}
@@ -259,14 +370,35 @@ function render(){
 async function init(){if(T){const r=await api('me');if(r.user)U=r.user;else{T='';localStorage.removeItem('rw_token')}}render();if(U)loadHist()}
 function openAuth(){setMode('login');$('authM').classList.remove('hidden')}
 function closeM(){$('authM').classList.add('hidden');$('aMsg').classList.add('hidden')}
-function setMode(m){mode=m;$('aTitle').textContent=m==='login'?'تسجيل الدخول':'إنشاء حساب جديد';$('aBtn').textContent=m==='login'?'دخول':'تسجيل';$('aSw').textContent=m==='login'?'جديد هنا؟ اصنع حساب 🚀':'عندي حساب 🔑';$('aMsg').classList.add('hidden')}
+function setMode(m){mode=m;$('aTitle').textContent=m==='login'?'تسجيل الدخول':'إنشاء حساب جديد';$('aBtn').textContent=m==='login'?'دخول':'تسجيل';$('aSw').textContent=m==='login'?'جديد هنا؟ اصنع حساب 🚀':'عندي حساب 🔑';$('aMsg').classList.add('hidden');$('aE').classList.toggle('hidden',m==='login')}
 async function submitAuth(){
- const r=await api(mode,{name:$('aU').value,pass:$('aP').value});
+ const r=await api(mode,{name:$('aU').value,pass:$('aP').value,email:mode==='register'?$('aE').value:''});
  if(r.error)return box($('aMsg'),r.error);
- T=r.token;localStorage.setItem('rw_token',T);U=r.user;S('ok');$('aP').value='';closeM();render();loadHist();
+  $('aP').value=$('aE').value='';closeM();
+  if(r.token)signIn(r);
+  if(r.need)openCode(r.need);
+  if(r.warn)alert('تم إنشاء الحساب، لكن: '+r.warn+'. فعّل التحقق من الإعدادات.');
 }
+function signIn(r){T=r.token;localStorage.setItem('rw_token',T);U=r.user;S('ok');render();loadHist()}
+let TK='';
+function openCode(t){TK=t;$('cI').value='';$('cMsg').classList.add('hidden');$('codeM').classList.remove('hidden');$('cI').focus()}
+function closeCode(){TK='';$('codeM').classList.add('hidden')}
+async function verifyCode(){
+ const r=await api('verify',{ticket:TK,code:$('cI').value});
+ if(r.error)return box($('cMsg'),r.error);
+ closeCode();
+ if(r.token)return signIn(r);
+ await mailInfo();box($('sMsg'),'تم تفعيل التحقق بخطوتين ✅',1);if($('setM').classList.contains('hidden'))alert('تم تفعيل التحقق بخطوتين ✅');
+}
+async function mailInfo(){
+ const r=await api('mail');$('mE').value=r.email||'';
+ $('mState').textContent=r.email?(r.on2?'مفعّل ✅ على '+r.email:'متوقف، الإيميل المحفوظ '+r.email):'غير مفعّل. أضف إيميلك وأكده بالرمز.';
+ $('mBtns').classList.toggle('hidden',!r.email);$('mOff').classList.toggle('hidden',!r.on2);
+}
+async function mailSet(){const r=await api('mail',{email:$('mE').value,pass:$('mP').value});if(r.error)return box($('sMsg'),r.error);$('mP').value='';openCode(r.need)}
+async function mailAct(a){const r=await api('mail/'+a,{pass:$('mP').value});if(r.error)return box($('sMsg'),r.error);$('mP').value='';await mailInfo();box($('sMsg'),'تم ✅',1)}
 async function logout(){await api('logout',{});T='';U=null;localStorage.removeItem('rw_token');$('chatBody').innerHTML='';render()}
-function openSet(){$('sMsg').classList.add('hidden');$('setM').classList.remove('hidden')}
+function openSet(){$('sMsg').classList.add('hidden');$('mP').value='';mailInfo();$('setM').classList.remove('hidden')}
 async function chPass(){const r=await api('password',{old:$('oP').value,new:$('nP').value});r.error?box($('sMsg'),r.error):(box($('sMsg'),'تم تغيير كلمة المرور ✅',1),$('oP').value=$('nP').value='')}
 async function delAcc(){if(!confirm('متأكد من حذف حسابك نهائياً؟'))return;await api('delete',{});T='';U=null;localStorage.removeItem('rw_token');$('setM').classList.add('hidden');$('chatBody').innerHTML='';render()}
 
@@ -404,6 +536,69 @@ init();upd();
 setInterval(()=>{if(document.hidden)return;loadNews();if(U&&!window.busy&&$('chatWin').style.display==='block'&&document.activeElement!==$('cIn'))loadHist()},10000);
 new IntersectionObserver(es=>{inGames=es[0].isIntersecting;if(!inGames&&P.on)PZ=1;vol()},{threshold:.25}).observe($('gamesSec'));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&P.on)PZ=1;if(document.hidden)MU.pause();else vol();if(!ac)return;document.hidden?ac.suspend():ac.resume()});
+</script>
+<script>
+/* ---- الشريط: البحث واللغة ---- */
+const padBar=()=>document.body.style.paddingTop=$('topBar').offsetHeight+'px';
+new ResizeObserver(padBar).observe($('topBar'));
+const norm=t=>t.toLowerCase().replace(/[\u064B-\u065F\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ');
+let HITS=[];
+function find(){
+ const q=norm($('q').value.trim()),R=$('res');R.innerHTML='';HITS=[];$('langP').classList.remove('open');
+ if(q.length<2)return R.classList.remove('open');
+ const seen=new Set();
+ for(const e of document.querySelectorAll('.layer :is(h1,h2,h3,h4,p,a,button,#news>div,#gAr,#gEn)')){
+  if(!e.offsetParent)continue;
+  const card=e.closest('#links>div'),t=(card?card.querySelector('h3').textContent:e.textContent).trim(),all=card?card.textContent:e.textContent,el=card||e;
+  if(!norm(all).includes(q)||seen.has(el))continue;
+  seen.add(el);
+  const line=t.split('\n').find(x=>norm(x).includes(q))||t.split('\n')[0];
+  const b=document.createElement('button'),i=HITS.push(el)-1;b.textContent='🔹 '+line.slice(0,60);b.className='notranslate';b.onclick=()=>go(i);R.append(b);
+  if(HITS.length>7)break;
+ }
+ if(!HITS.length){R.textContent='🔍 ما فيه نتائج';}
+ R.classList.add('open');
+}
+function go(i){
+ const e=HITS[i];if(!e)return;$('res').classList.remove('open');$('q').blur();
+ document.querySelectorAll('.hit').forEach(x=>x.classList.remove('hit'));e.classList.add('hit');
+ scrollTo({top:e.getBoundingClientRect().top+scrollY-$('topBar').offsetHeight-16,behavior:'smooth'});
+ setTimeout(()=>e.classList.remove('hit'),4000);
+}
+addEventListener('click',e=>{if(!e.target.closest('#topBar'))document.querySelectorAll('.drop').forEach(d=>d.classList.remove('open'))});
+
+/* ---- الترجمة من سيرفر الموقع ---- */
+const LG=localStorage.getItem('rw_lang')||'ar';
+function setLang(l){localStorage.setItem('rw_lang',l);location.reload()}
+document.querySelector('#langP [data-l="'+LG+'"]')?.classList.add('on');
+$('langBtn').addEventListener('click',()=>$('res').classList.remove('open'));
+if(LG!=='ar'){
+ document.documentElement.dir=['ur','fa'].includes(LG)?'rtl':'ltr';document.documentElement.lang=LG;
+ if(LG==='en'){$('gAr').classList.add('hidden','notranslate');$('gEn').classList.remove('hidden')}
+ let C={};try{C=JSON.parse(localStorage.getItem('rw_tr_'+LG))||{}}catch(e){}
+ const AR=/[\u0621-\u064A]/;let busy=0,again=0,timer;
+ const jobs=()=>{const j=[];
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+  while(n=w.nextNode()){if(!AR.test(n.data)||n.parentElement.closest('script,style,.notranslate'))continue;const node=n;
+   const parts=node.data.split('\n').map(x=>x.trim()).filter(x=>AR.test(x));j.push({parts,set:()=>{let d=node.data;for(const p of parts)if(C[p])d=d.replace(p,()=>C[p]);if(d!==node.data)node.data=d}})}
+  for(const a of['placeholder','title'])document.querySelectorAll('['+a+']').forEach(e=>{const v=e.getAttribute(a).trim();if(AR.test(v)&&!e.closest('.notranslate'))j.push({parts:[v],set:()=>{if(C[v])e.setAttribute(a,C[v])}})});
+  return j};
+ async function run(){
+  if(busy){again=1;return}busy=1;
+  const j=jobs();j.forEach(x=>x.set());
+  const need=[...new Set(j.flatMap(x=>x.parts))].filter(p=>!C[p]&&p.length<=600);
+  for(let i=0;i<need.length;i+=20){
+   const part=need.slice(i,i+20),r=await api('tr',{lang:LG,texts:part});
+   if(!r.texts)continue;
+   part.forEach((p,k)=>{if(r.texts[k])C[p]=r.texts[k]});j.forEach(x=>x.set());
+   try{localStorage.setItem('rw_tr_'+LG,JSON.stringify(C))}catch(e){}
+  }
+  busy=0;if(again){again=0;later()}
+ }
+ const later=()=>{clearTimeout(timer);timer=setTimeout(run,400)};
+ new MutationObserver(later).observe(document.body,{childList:true,subtree:true,characterData:true});
+ run();
+}
 </script>
 </body>
 </html>
