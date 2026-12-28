@@ -42,20 +42,21 @@ async function translate(env,lang,texts){
  const rows=(await env.DB.prepare('SELECT k,v FROM tr WHERE k IN ('+keys.map(()=>'?').join()+')').bind(...keys).all()).results;
  const have=new Map(rows.map(r=>[r.k,r.v])),miss=texts.map((t,i)=>i).filter(i=>!have.has(keys[i]));
  if(miss.length){
-  const messages=[{role:'system',content:`Translate each string of the JSON array from Arabic to ${LANGS[lang]}. It is UI text of a Minecraft server website. Keep emojis, numbers, links and names like Minecraft, Doors unchanged. Reply with only a JSON array of the same length and order.`},{role:'user',content:JSON.stringify(miss.map(i=>texts[i]))}];
-  for(const model of['@cf/meta/llama-3.3-70b-instruct-fp8-fast','@cf/meta/llama-3.1-8b-instruct']){
+  const src=miss.map(i=>texts[i]);
+  const messages=[{role:'system',content:`You are a translator. Translate every string of the JSON array from Arabic into ${LANGS[lang]}. Keep emojis, numbers, URLs and brand names (Minecraft, Doors, Discord, Instagram, TikTok) unchanged. Return ONLY a JSON array of exactly ${src.length} strings, same order, no explanation and no markdown.`},{role:'user',content:JSON.stringify(src)}];
+  for(const model of['@cf/meta/llama-3.3-70b-instruct-fp8-fast','@cf/google/gemma-4-26b-a4b-it']){
    try{
-    const r=await env.AI.run(model,{messages,max_tokens:6000});
-    let o=r.response||r.choices?.[0]?.message?.content;
-    if(typeof o==='string')o=JSON.parse(o.slice(o.indexOf('['),o.lastIndexOf(']')+1));
-    if(!Array.isArray(o)||o.length!==miss.length)continue;
-    miss.forEach((i,k)=>have.set(keys[i],String(o[k])));
+    const r=await env.AI.run(model,{messages,max_tokens:2048});
+    let o=r.response??r.choices?.[0]?.message?.content;
+    if(typeof o==='string'){const a=o.indexOf('['),z=o.lastIndexOf(']');if(a<0||z<a)continue;o=JSON.parse(o.slice(a,z+1));}
+    if(!Array.isArray(o)||o.length!==src.length)continue;
+    miss.forEach((i,k)=>have.set(keys[i],String(o[k]??texts[i])));
     await env.DB.batch(miss.map(i=>env.DB.prepare('INSERT OR REPLACE INTO tr VALUES(?,?)').bind(keys[i],have.get(keys[i]))));
     break;
    }catch(e){}
   }
  }
- return keys.map(k=>have.get(k)||null);
+ return keys.map((k,i)=>have.get(k)||texts[i]);
 }
 async function handle(request,env){try{return await inner(request,env)}catch(e){return J({error:"خطأ في السيرفر: تأكد من ربط DB و AI وإنشاء الجداول"},500)}}
 let RDY=0,TC=null,TT=0;const ensure=async env=>{if(!RDY){await env.DB.prepare(TB).run();RDY=1}};
@@ -69,8 +70,11 @@ async function inner(request,env){
  if(post&&['register','login','verify','mail','mail/off','mail/remove','delete'].includes(path)||path==='mail')await mailDB(env);
  if(path==='tr'&&post){
   const q=Array.isArray(b.texts)?b.texts:[];
-  if(!Object.hasOwn(LANGS,b.lang)||!q.length||q.length>20||q.some(t=>typeof t!=='string'||t.length>600))return J({error:'طلب غير صحيح'},400);
-  return J({texts:await translate(env,b.lang,q)});
+  if(!q.length||q.length>20||q.some(t=>typeof t!=='string'||t.length>600))return J({error:'طلب غير صحيح'},400);
+  let L=String(b.lang||'').trim();
+  if(!Object.hasOwn(LANGS,L)){const base=L.toLowerCase().split('-')[0];const hit=Object.keys(LANGS).find(k=>k.toLowerCase()===L.toLowerCase()||k.toLowerCase().split('-')[0]===base);if(hit)L=hit;}
+  if(!Object.hasOwn(LANGS,L))return J({texts:q});
+  return J({texts:await translate(env,L,q)});
  }
  if(path==='register'&&post){
   const n=String(b.name||'').trim(),p=String(b.pass||'');
@@ -125,7 +129,7 @@ async function inner(request,env){
   const h=(await env.DB.prepare('SELECT role,text FROM (SELECT id,role,text FROM msgs WHERE uid=? ORDER BY id DESC LIMIT 10) ORDER BY id').bind(me.id).all()).results;
   let reply;
   const messages=[{role:'system',content:SYS},...h.map(m=>({role:m.role,content:m.text})),{role:'user',content:t}];
-  for(const model of['@cf/meta/llama-3.3-70b-instruct-fp8-fast','@cf/meta/llama-3.1-8b-instruct']){
+  for(const model of['@cf/meta/llama-3.3-70b-instruct-fp8-fast','@cf/google/gemma-4-26b-a4b-it']){
    try{const r=await env.AI.run(model,{messages,max_tokens:1500});reply=r.response||r.choices?.[0]?.message?.content;if(reply)break;}catch(e){}
   }
   reply=reply||'⚠️ المساعد غير متاح حالياً، جرب بعد شوي.';
