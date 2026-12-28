@@ -553,8 +553,7 @@ document.querySelector('#langP [data-l="'+LG+'"]')?.classList.add('on');
 $('langBtn').addEventListener('click',()=>$('res').classList.remove('open'));
 if(LG!=='ar'){
  document.documentElement.dir=['ur','fa'].includes(LG)?'rtl':'ltr';document.documentElement.lang=LG;
- if(LG==='en'){$('gAr').classList.add('hidden','notranslate');$('gEn').classList.remove('hidden')}
- let C={};try{C=JSON.parse(localStorage.getItem('rw_tr_'+LG))||{}}catch(e){}
+let C={};try{C=JSON.parse(localStorage.getItem('rw_tr_'+LG))||{}}catch(e){}
  const AR=/[\u0621-\u064A]/;let busy=0,again=0,timer;
  const jobs=()=>{const j=[];
   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
