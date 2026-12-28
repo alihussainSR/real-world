@@ -24,7 +24,12 @@ async function sendCode(env,uid,email,kind){
  if(await env.DB.prepare('SELECT 1 FROM codes WHERE (uid=? OR email=?) AND sent>?').bind(uid,email,now-60000).first())return{error:'انتظر دقيقة قبل طلب رمز جديد'};
  const code=mkCode(),ticket=rnd();
  await env.DB.prepare('INSERT OR REPLACE INTO codes VALUES(?,?,?,?,?,?,0,?)').bind(uid,ticket,code,email,kind,now+600000,now).run();
- const r=await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'api-key':env.BREVO_KEY,'content-type':'application/json'},body:JSON.stringify({sender:{name:'العالم الواقعي',email:env.MAIL_FROM},to:[{email}],subject:'رمز التحقق - العالم الواقعي',htmlContent:`<div dir="rtl" style="font-family:sans-serif"><p>رمز التحقق الخاص بك (انتبه للحروف الكبيرة والصغيرة):</p><h2 dir="ltr" style="letter-spacing:4px">${code}</h2><p>صالح لمدة 10 دقائق. إذا ما طلبته تجاهل الرسالة.</p></div>`})}).catch(()=>null);
+ const isNew=kind==='set';
+ const title=isNew?'أهلاً بك في موقع العالم الواقعي!':'أهلاً بك في موقع العالم الواقعي مجدداً!';
+ const intro=isNew?'يرجى تأكيد البريد في الحساب باستخدام الرمز التالي:':'ادخل هذا الرمز لإكمال الدخول:';
+ const warn=isNew?'':'<p style="color:#dc2626;font-weight:700;margin:12px 0">لا تشارك الرمز مع أي أحد.</p>';
+ const html=`<div dir="rtl" style="font-family:sans-serif;max-width:520px;margin:auto;padding:24px;border:1px solid #c7d2fe;border-radius:14px"><h2 style="color:#1d4ed8;margin:0 0 12px">${title}</h2><p>${intro}</p><h2 dir="ltr" style="letter-spacing:4px;background:#eef2ff;padding:14px;border-radius:10px;text-align:center">${code}</h2>${warn}<p style="font-size:13px;color:#475569">الرمز صالح لمدة 10 دقائق. إذا ما طلبته تجاهل الرسالة.</p></div>`;
+ const r=await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'api-key':env.BREVO_KEY,'content-type':'application/json'},body:JSON.stringify({sender:{name:'العالم الواقعي',email:env.MAIL_FROM},to:[{email}],subject:isNew?'تأكيد بريدك - العالم الواقعي':'رمز الدخول - العالم الواقعي',htmlContent:html})}).catch(()=>null);
  if(!r||!r.ok){await env.DB.prepare('DELETE FROM codes WHERE ticket=?').bind(ticket).run();return{error:'تعذر إرسال الإيميل، حاول لاحقاً'}}
  return{need:ticket};
 }
@@ -38,7 +43,7 @@ async function translate(env,lang,texts){
  const have=new Map(rows.map(r=>[r.k,r.v])),miss=texts.map((t,i)=>i).filter(i=>!have.has(keys[i]));
  if(miss.length){
   const messages=[{role:'system',content:`Translate each string of the JSON array from Arabic to ${LANGS[lang]}. It is UI text of a Minecraft server website. Keep emojis, numbers, links and names like Minecraft, Doors unchanged. Reply with only a JSON array of the same length and order.`},{role:'user',content:JSON.stringify(miss.map(i=>texts[i]))}];
-  for(const model of['@cf/google/gemma-4-26b-a4b-it','@cf/meta/llama-3.3-70b-instruct-fp8-fast']){
+  for(const model of['@cf/meta/llama-3.3-70b-instruct-fp8-fast','@cf/meta/llama-3.1-8b-instruct']){
    try{
     const r=await env.AI.run(model,{messages,max_tokens:6000});
     let o=r.response||r.choices?.[0]?.message?.content;
@@ -120,7 +125,7 @@ async function inner(request,env){
   const h=(await env.DB.prepare('SELECT role,text FROM (SELECT id,role,text FROM msgs WHERE uid=? ORDER BY id DESC LIMIT 10) ORDER BY id').bind(me.id).all()).results;
   let reply;
   const messages=[{role:'system',content:SYS},...h.map(m=>({role:m.role,content:m.text})),{role:'user',content:t}];
-  for(const model of['@cf/google/gemma-4-26b-a4b-it','@cf/meta/llama-3.3-70b-instruct-fp8-fast']){
+  for(const model of['@cf/meta/llama-3.3-70b-instruct-fp8-fast','@cf/meta/llama-3.1-8b-instruct']){
    try{const r=await env.AI.run(model,{messages,max_tokens:1500});reply=r.response||r.choices?.[0]?.message?.content;if(reply)break;}catch(e){}
   }
   reply=reply||'⚠️ المساعد غير متاح حالياً، جرب بعد شوي.';
